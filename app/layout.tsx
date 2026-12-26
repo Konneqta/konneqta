@@ -1,4 +1,9 @@
 import './globals.css';
+// Card-front layouts (@konneqta/cards) ship their own non-Tailwind CSS
+// (.avatar, .scrollable-links). Global import keeps it on every route,
+// including the offline PWA shell.
+import '@konneqta/cards/styles.css';
+
 
 import {
   Birthstone,

@@ -7,7 +7,7 @@ import {
 import { AVATAR_OPTIONS, LOGO_OPTIONS, compressImage } from '@/lib/image';
 import { useRef, useState } from 'react';
 
-import { BIO_MAX_CHARS } from '@/components/card-layouts/CardBio';
+import { BIO_MAX_CHARS } from '@konneqta/shared/lib/profile-rules';
 import CardSwitcher from './CardSwitcher';
 import InfoTip from './InfoTip';
 import Link from 'next/link';

@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import fs from "fs";
+import path from "path";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { withSerwist } from "@serwist/turbopack";
 
@@ -18,8 +19,28 @@ const supabaseHost = (() => {
 const APP_VERSION = JSON.parse(fs.readFileSync("./package.json", "utf8"))
   .version as string;
 
+// @konneqta/cards is developed in a sibling repo and consumed via
+// "link:../konneqta-cards". Turbopack only resolves files inside its project
+// root, so the symlink target must be registered as an additional root
+// (docs: 01-app/03-api-reference/05-config/01-next-config-js/turbopack.md,
+// "Additional roots", added in 16.4.0). Guarded: machines/CI without the
+// sibling checkout (installing from the registry instead) still build.
+const cardsRepoCandidate = path.resolve(process.cwd(), "..", "konneqta-cards");
+const cardsRepoRoot = fs.existsSync(cardsRepoCandidate)
+  ? fs.realpathSync(cardsRepoCandidate)
+  : undefined;
+
 const nextConfig: NextConfig = {
   transpilePackages: ["@konneqta/shared"],
+  ...(cardsRepoRoot
+    ? {
+        experimental: {
+          turbopackAdditionalRoots: {
+            linkedPackages: { path: cardsRepoRoot },
+          },
+        },
+      }
+    : {}),
   env: {
     NEXT_PUBLIC_APP_VERSION: APP_VERSION,
   },

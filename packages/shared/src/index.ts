@@ -12,6 +12,7 @@
 
 export * from "./lib/entitlements";
 export * from "./lib/qr";
+export * from "./lib/profile-rules";
 export * from "./lib/social-platforms";
 export * from "./lib/themes";
 export * from "./lib/url-validation";
