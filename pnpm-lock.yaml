@@ -11,6 +11,9 @@ importers:
 
   .:
     dependencies:
+      '@konneqta/cards':
+        specifier: ^0.1.1
+        version: 0.1.1(react@19.0.0-rc.1)
       '@next/third-parties':
         specifier: ^16.4.6
         version: 16.4.6(next@16.4.6(@babel/core@7.29.13(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(react-dom@19.0.0-rc.1(react@19.0.0-rc.1))(react@19.0.0-rc.1))(react@19.0.0-rc.1)
@@ -114,6 +117,8 @@ importers:
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
+
+  packages/shared: {}
 
 packages:
 
@@ -652,6 +657,11 @@ packages:
 
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
+
+  '@konneqta/cards@0.1.1':
+    resolution: {integrity: sha512-+rjLd6lUAut0LlwO0UEuttP/dXHbiC7PKyiY0dS9u/6X504GYaHlREPOrfbyyn06UfWho5VYVrKNTaeZO32Aww==, tarball: https://npm.pkg.github.com/download/@konneqta/cards/0.1.1/a8a76c681aaa44dde54afa3625dce9807abd2948}
+    peerDependencies:
+      react: ^19.0.0-rc.1
 
   '@next/env@16.4.6':
     resolution: {integrity: sha512-SunBjJ6t+oBtecS3dTjdVuMhUogP5wD/vrGL5EVuQYM1iS4O5ilL51HkiJ3sPjMzRHiCChvr4dbaSJbR7F3lxA==}
@@ -4064,6 +4074,10 @@ snapshots:
       keyv: 5.6.0
 
   '@keyv/serialize@1.1.1': {}
+
+  '@konneqta/cards@0.1.1(react@19.0.0-rc.1)':
+    dependencies:
+      react: 19.0.0-rc.1
 
   '@next/env@16.4.6': {}
 

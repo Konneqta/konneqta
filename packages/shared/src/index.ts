@@ -9,9 +9,10 @@
  * Nothing in here may import React, react-dom, react-native, Next.js, or any
  * Node-only API — this package must stay usable from both renderers.
  */
-
+    
 export * from "./lib/entitlements";
 export * from "./lib/qr";
+export * from "./lib/profile-rules";
 export * from "./lib/social-platforms";
 export * from "./lib/themes";
 export * from "./lib/url-validation";

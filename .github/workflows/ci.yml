@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main, dev]
 
+permissions:
+  contents: read
+  packages: read
+
 jobs:
   ci:
     runs-on: ubuntu-latest
@@ -14,7 +18,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Enable Corepack (pnpm available early)
+      - name: Enable Corepack
         run: corepack enable
 
       - name: Activate pnpm
@@ -25,9 +29,13 @@ jobs:
         with:
           node-version: '20'
           cache: 'pnpm'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@konneqta'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --strict-peer-dependencies
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run lint
         run: pnpm run lint
