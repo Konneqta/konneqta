@@ -6,6 +6,9 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
 
+minimumReleaseAgeExclude:
+  - '@konneqta/cards@0.1.1'
+
 overrides:
   "flutterwave-react-v3>axios": "0.35.0"
 
