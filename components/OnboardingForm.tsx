@@ -12,7 +12,7 @@ import {
 } from '@/lib/qr';
 import { useEffect, useRef, useState } from 'react';
 
-import { BIO_MAX_CHARS } from '@/components/card-layouts/CardBio';
+import { BIO_MAX_CHARS } from '@konneqta/shared/lib/profile-rules';
 import InfoTip from './InfoTip';
 import Link from 'next/link';
 import { PLAN_LIMITS } from '@/lib/entitlements';
