@@ -1,27 +1,24 @@
-'use client';
+"use client";
 
+import { ALLOWED_IMAGE_TYPES, safeFileExtension } from "@/lib/url-validation";
+import { AVATAR_OPTIONS, LOGO_OPTIONS, compressImage } from "@/lib/image";
 import {
-  ALLOWED_IMAGE_TYPES,
-  safeFileExtension,
-} from '@/lib/url-validation';
-import { AVATAR_OPTIONS, LOGO_OPTIONS, compressImage } from '@/lib/image';
-import { useRef, useState } from 'react';
-
-import { BIO_MAX_CHARS } from '@konneqta/shared/lib/profile-rules';
-import CardSwitcher from './CardSwitcher';
-import InfoTip from './InfoTip';
-import Link from 'next/link';
-import { PLAN_LIMITS } from '@/lib/entitlements';
-import ProGate from './ProGate';
-import {
-  resolveSocialLinkInput,
   SOCIAL_PLATFORMS,
-} from '@/lib/social-platforms';
-import Spinner from './ui/Spinner';
-import { createClient } from '@/lib/supabase/client';
-import { regenerateQrCode } from '@/lib/qr';
-import { toast } from 'sonner';
-import { useRouter } from 'next/navigation';
+  resolveSocialLinkInput,
+} from "@/lib/social-platforms";
+import { useRef, useState } from "react";
+
+import { BIO_MAX_CHARS } from "@konneqta/shared/lib/profile-rules";
+import CardSwitcher from "./CardSwitcher";
+import InfoTip from "./InfoTip";
+import Link from "next/link";
+import { PLAN_LIMITS } from "@/lib/entitlements";
+import ProGate from "./ProGate";
+import Spinner from "./ui/Spinner";
+import { createClient } from "@/lib/supabase/client";
+import { regenerateQrCode } from "@/lib/qr";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 type CardSummary = {
   id: string;
@@ -112,19 +109,19 @@ export default function EditProfileForm({
           ...rest,
           label: label ?? undefined,
         }))
-      : [{ platform: 'website', url: '' }],
+      : [{ platform: "website", url: "" }],
   );
 
   const [loading, setLoading] = useState(false);
   const [showCancelDialog, setShowCancelDialog] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string>(
-    initialProfile.avatar_url ?? '',
+    initialProfile.avatar_url ?? "",
   );
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarRemoved, setAvatarRemoved] = useState(false);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string>(
-    initialProfile.logo_url ?? '',
+    initialProfile.logo_url ?? "",
   );
   const [logoRemoved, setLogoRemoved] = useState(false);
 
@@ -132,14 +129,14 @@ export default function EditProfileForm({
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     // Username is now LOCKED (card #1 slug = username, can't change)
-    if (e.target.name === 'username') return;
+    if (e.target.name === "username") return;
 
     // For all other fields, handle validation if needed
     if (
-      e.target.name === 'full_name' ||
-      e.target.name === 'job_title' ||
-      e.target.name === 'company' ||
-      e.target.name === 'bio'
+      e.target.name === "full_name" ||
+      e.target.name === "job_title" ||
+      e.target.name === "company" ||
+      e.target.name === "bio"
     ) {
       // Could add validation here if needed
     }
@@ -153,15 +150,15 @@ export default function EditProfileForm({
     const file = e.target.files?.[0];
     if (!file) return;
     if (!(ALLOWED_IMAGE_TYPES as readonly string[]).includes(file.type)) {
-      toast.error('Avatar must be a JPG, PNG, or WebP image');
+      toast.error("Avatar must be a JPG, PNG, or WebP image");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      toast.error('Image must be less than 5MB');
+      toast.error("Image must be less than 5MB");
       return;
     }
     const compressed = await compressImage(file, AVATAR_OPTIONS);
-    if (avatarPreview && avatarPreview.startsWith('blob:')) {
+    if (avatarPreview && avatarPreview.startsWith("blob:")) {
       URL.revokeObjectURL(avatarPreview);
     }
     setAvatarFile(compressed);
@@ -173,15 +170,15 @@ export default function EditProfileForm({
     const file = e.target.files?.[0];
     if (!file) return;
     if (!(ALLOWED_IMAGE_TYPES as readonly string[]).includes(file.type)) {
-      toast.error('Logo must be a JPG, PNG, or WebP image');
+      toast.error("Logo must be a JPG, PNG, or WebP image");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      toast.error('Image must be less than 5MB');
+      toast.error("Image must be less than 5MB");
       return;
     }
     const compressed = await compressImage(file, LOGO_OPTIONS);
-    if (logoPreview && logoPreview.startsWith('blob:')) {
+    if (logoPreview && logoPreview.startsWith("blob:")) {
       URL.revokeObjectURL(logoPreview);
     }
     setLogoFile(compressed);
@@ -190,23 +187,23 @@ export default function EditProfileForm({
   };
 
   const handleRemoveAvatar = () => {
-    if (avatarPreview && avatarPreview.startsWith('blob:')) {
+    if (avatarPreview && avatarPreview.startsWith("blob:")) {
       URL.revokeObjectURL(avatarPreview);
     }
     setAvatarFile(null);
-    setAvatarPreview('');
+    setAvatarPreview("");
     setAvatarRemoved(true);
-    if (fileInputRef.current) fileInputRef.current.value = '';
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const handleRemoveLogo = () => {
-    if (logoPreview && logoPreview.startsWith('blob:')) {
+    if (logoPreview && logoPreview.startsWith("blob:")) {
       URL.revokeObjectURL(logoPreview);
     }
     setLogoFile(null);
-    setLogoPreview('');
+    setLogoPreview("");
     setLogoRemoved(true);
-    if (logoInputRef.current) logoInputRef.current.value = '';
+    if (logoInputRef.current) logoInputRef.current.value = "";
   };
 
   // ---- Social link limit (count-based, tier-aware) ----
@@ -220,7 +217,7 @@ export default function EditProfileForm({
       );
       return;
     }
-    setSocialLinks((prev) => [...prev, { platform: 'website', url: '' }]);
+    setSocialLinks((prev) => [...prev, { platform: "website", url: "" }]);
   };
   const removeSocialLink = (index: number) => {
     setSocialLinks((prev) => prev.filter((_, i) => i !== index));
@@ -251,7 +248,7 @@ export default function EditProfileForm({
     setSocialLinks((prev) =>
       prev.map((link, i) => {
         if (i !== index) return link;
-        if (newPlatform === 'email') {
+        if (newPlatform === "email") {
           const trimmed = link.url.trim();
           const alreadyEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
           return {
@@ -260,13 +257,13 @@ export default function EditProfileForm({
             url: alreadyEmail ? trimmed : form.email,
           };
         }
-        if (link.platform === 'email' && link.url.trim() === form.email) {
-          return { ...link, platform: newPlatform, url: '' };
+        if (link.platform === "email" && link.url.trim() === form.email) {
+          return { ...link, platform: newPlatform, url: "" };
         }
         // Leaving "other" (Custom Link) — drop the custom name; it only
         // applies to custom links and would be dead data on real platforms.
-        if (link.platform === 'other') {
-          return { ...link, platform: newPlatform, label: '' };
+        if (link.platform === "other") {
+          return { ...link, platform: newPlatform, label: "" };
         }
         return { ...link, platform: newPlatform };
       }),
@@ -283,7 +280,7 @@ export default function EditProfileForm({
         data: { user },
       } = await supabase.auth.getUser();
       if (!user) {
-        toast.error('You must be logged in to update your profile');
+        toast.error("You must be logged in to update your profile");
         return;
       }
 
@@ -299,17 +296,17 @@ export default function EditProfileForm({
         // Orphan cleanup: if the previous avatar had a different extension,
         // delete the old file so we don't leave dead objects in the bucket.
         if (form.avatar_url) {
-          const oldPath = extractStoragePath(form.avatar_url, 'avatars');
+          const oldPath = extractStoragePath(form.avatar_url, "avatars");
           if (oldPath && oldPath !== filePath) {
             await supabase.storage
-              .from('avatars')
+              .from("avatars")
               .remove([oldPath])
               .catch(() => {});
           }
         }
 
         const { error: uploadError } = await supabase.storage
-          .from('avatars')
+          .from("avatars")
           .upload(filePath, avatarFile, { upsert: true });
         if (uploadError) {
           toast.error(uploadError.message);
@@ -317,19 +314,19 @@ export default function EditProfileForm({
         }
         const {
           data: { publicUrl },
-        } = supabase.storage.from('avatars').getPublicUrl(filePath);
+        } = supabase.storage.from("avatars").getPublicUrl(filePath);
         // Cache-bust query forces browsers + the Supabase CDN to refetch.
         avatarUrl = `${publicUrl}?t=${Date.now()}`;
       } else if (avatarRemoved && form.avatar_url) {
         // Explicit removal: delete the storage object + null out the URL.
-        const oldPath = extractStoragePath(form.avatar_url, 'avatars');
+        const oldPath = extractStoragePath(form.avatar_url, "avatars");
         if (oldPath) {
           await supabase.storage
-            .from('avatars')
+            .from("avatars")
             .remove([oldPath])
             .catch(() => {});
         }
-        avatarUrl = '';
+        avatarUrl = "";
       }
 
       // 1b. Upload logo (same cache-bust + orphan cleanup treatment).
@@ -339,17 +336,17 @@ export default function EditProfileForm({
         const filePath = `${user.id}/logo.${fileExt}`;
 
         if (form.logo_url) {
-          const oldPath = extractStoragePath(form.logo_url, 'logos');
+          const oldPath = extractStoragePath(form.logo_url, "logos");
           if (oldPath && oldPath !== filePath) {
             await supabase.storage
-              .from('logos')
+              .from("logos")
               .remove([oldPath])
               .catch(() => {});
           }
         }
 
         const { error: uploadError } = await supabase.storage
-          .from('logos')
+          .from("logos")
           .upload(filePath, logoFile, { upsert: true });
         if (uploadError) {
           toast.error(uploadError.message);
@@ -357,17 +354,17 @@ export default function EditProfileForm({
         }
         const {
           data: { publicUrl },
-        } = supabase.storage.from('logos').getPublicUrl(filePath);
+        } = supabase.storage.from("logos").getPublicUrl(filePath);
         logoUrl = `${publicUrl}?t=${Date.now()}`;
       } else if (logoRemoved && form.logo_url) {
-        const oldPath = extractStoragePath(form.logo_url, 'logos');
+        const oldPath = extractStoragePath(form.logo_url, "logos");
         if (oldPath) {
           await supabase.storage
-            .from('logos')
+            .from("logos")
             .remove([oldPath])
             .catch(() => {});
         }
-        logoUrl = '';
+        logoUrl = "";
       }
 
       // 2. UPDATE THE CARD ROW (card-specific fields)
@@ -375,7 +372,7 @@ export default function EditProfileForm({
       //    Only email + username stay account-level (on profiles).
       const phoneIsEmpty = !form.phone.trim();
       const { error: cardError } = await supabase
-        .from('cards')
+        .from("cards")
         .update({
           full_name: form.full_name,
           job_title: form.job_title,
@@ -387,25 +384,25 @@ export default function EditProfileForm({
           phone: form.phone,
           show_phone: phoneIsEmpty ? false : form.show_phone,
         })
-        .eq('id', cardId);
+        .eq("id", cardId);
 
       if (cardError) {
         // Provide user-friendly error messages based on the database error
         let errorMessage = cardError.message;
 
         if (
-          errorMessage.toLowerCase().includes('duplicate') ||
-          errorMessage.toLowerCase().includes('unique constraint')
+          errorMessage.toLowerCase().includes("duplicate") ||
+          errorMessage.toLowerCase().includes("unique constraint")
         ) {
           errorMessage =
-            'This username is already taken. Please choose another.';
+            "This username is already taken. Please choose another.";
         } else if (
-          errorMessage.toLowerCase().includes('violates constraint') ||
-          errorMessage.toLowerCase().includes('character')
+          errorMessage.toLowerCase().includes("violates constraint") ||
+          errorMessage.toLowerCase().includes("character")
         ) {
           errorMessage =
-            'Username contains invalid characters. Please use only lowercase letters, numbers, and underscores.';
-        } else if (errorMessage.includes('profile_pkey')) {
+            "Username contains invalid characters. Please use only lowercase letters, numbers, and underscores.";
+        } else if (errorMessage.includes("profile_pkey")) {
           errorMessage =
             "There's an issue with your username. Please ensure it's 3-20 characters and contains only a-z, 0-9, or _.";
         }
@@ -420,11 +417,11 @@ export default function EditProfileForm({
 
       // 4. Sync social links (by card_id now)
       const { error: deleteError } = await supabase
-        .from('social_links')
+        .from("social_links")
         .delete()
-        .eq('card_id', cardId);
+        .eq("card_id", cardId);
       if (deleteError) {
-        toast.error('Could not update social links (delete failed).');
+        toast.error("Could not update social links (delete failed).");
         return;
       }
 
@@ -459,20 +456,20 @@ export default function EditProfileForm({
           url: resolved,
           // Custom display name — only stored for "Custom Link" entries.
           label:
-            link.platform === 'other' && link.label?.trim()
+            link.platform === "other" && link.label?.trim()
               ? link.label.trim()
               : null,
         });
       }
       if (skippedLinkCount > 0) {
         toast.warning(
-          `${skippedLinkCount} link${skippedLinkCount === 1 ? '' : 's'} skipped — use @handle, a full https:// link, or (WhatsApp) a +country-code number.`,
+          `${skippedLinkCount} link${skippedLinkCount === 1 ? "" : "s"} skipped — use @handle, a full https:// link, or (WhatsApp) a +country-code number.`,
         );
       }
 
       if (linksToInsert.length > 0) {
         const { error: linksError } = await supabase
-          .from('social_links')
+          .from("social_links")
           .insert(linksToInsert);
         if (linksError) {
           toast.error(
@@ -502,42 +499,40 @@ export default function EditProfileForm({
           // cards.logo_url is untouched for when they renew.
           logoUrl: canUploadLogo ? logoUrl || null : null,
           onLogoFailed: (reason) => {
-            console.warn('QR logo embedding failed:', reason);
+            console.warn("QR logo embedding failed:", reason);
             toast.warning(
               "Card saved, but your logo couldn't be embedded in the QR code. Tap 'Refresh QR code' on your card to retry.",
             );
           },
         });
       } catch (qrErr) {
-        console.error('qr regeneration error:', qrErr);
+        console.error("qr regeneration error:", qrErr);
         toast.warning(
           "Card saved, but the QR code couldn't be refreshed. You can tap 'Refresh QR code' on your card.",
         );
       }
 
-      toast.success('Card updated successfully');
+      toast.success("Card updated successfully");
       router.refresh();
       router.push(`/${cardSlug}`);
     } catch {
-      toast.error('Something went wrong. Please try again.');
+      toast.error("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   const inputClassName =
-    'w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50 dark:placeholder-zinc-500 dark:focus:border-zinc-500';
+    "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50 dark:placeholder-zinc-500 dark:focus:border-zinc-500";
   const disabledInputClassName =
-    'w-full rounded-lg border border-zinc-200 bg-zinc-100 px-3 py-2 text-sm text-zinc-500 cursor-not-allowed dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400';
+    "w-full rounded-lg border border-zinc-200 bg-zinc-100 px-3 py-2 text-sm text-zinc-500 cursor-not-allowed dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400";
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-zinc-50 px-4 dark:bg-black">
-      <div className="w-full max-w-lg rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
-        <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
-          Edit Card
-        </h1>
-        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-          {isPrimaryCard ? 'Your primary card' : `Editing ${cardSlug}`}
+    <main className="flex min-h-screen flex-col items-center justify-center  px-4 dark:bg-black">
+      <div className="w-full max-w-lg rounded-2xl border  p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
+        <h1 className="text-2xl font-semibold  dark:text-zinc-50">Edit Card</h1>
+        <p className="mt-1 text-sm  dark:text-zinc-400">
+          {isPrimaryCard ? "Your primary card" : `Editing ${cardSlug}`}
         </p>
 
         {/* ---- Card Switcher ---- */}
@@ -558,7 +553,7 @@ export default function EditProfileForm({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="relative h-28 w-28 overflow-hidden rounded-full border-2 border-dashed border-zinc-300 bg-zinc-100 transition-colors hover:border-zinc-400 hover:bg-zinc-200 focus:outline-none focus:ring-2 focus:ring-zinc-500 dark:border-zinc-600 dark:bg-zinc-800 dark:hover:border-zinc-500 dark:hover:bg-zinc-700"
+              className="relative h-28 w-28 overflow-hidden rounded-full border-2 border-dashed  transition-colors hover:border-zinc-400 hover:bg-zinc-200 focus:outline-none focus:ring-2 focus:ring-zinc-500 dark:border-zinc-600 dark:bg-zinc-800 dark:hover:border-zinc-500 dark:hover:bg-zinc-700"
             >
               {avatarPreview ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -661,7 +656,7 @@ export default function EditProfileForm({
               htmlFor="email"
               className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
             >
-              Email{' '}
+              Email{" "}
               <span className="text-xs font-normal text-zinc-400 dark:text-zinc-500">
                 (locked)
               </span>
@@ -740,17 +735,17 @@ export default function EditProfileForm({
                 onClick={() =>
                   setForm((prev) => ({ ...prev, show_phone: !prev.show_phone }))
                 }
-                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${form.show_phone ? 'bg-(--main-orange)' : 'bg-zinc-300 dark:bg-zinc-700'}`}
+                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${form.show_phone ? "bg-(--main-orange)" : "bg-zinc-300 dark:bg-zinc-700"}`}
                 aria-label="Show phone number on profile and in contact file"
               >
                 <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${form.show_phone ? 'translate-x-4' : 'translate-x-0.5'}`}
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${form.show_phone ? "translate-x-4" : "translate-x-0.5"}`}
                 />
               </button>
               <span className="text-xs text-zinc-600 dark:text-zinc-400">
                 {form.phone.trim()
-                  ? 'Show on profile and in contact file'
-                  : 'Enter a number to enable'}
+                  ? "Show on profile and in contact file"
+                  : "Enter a number to enable"}
               </span>
               <InfoTip
                 content="When ON, your phone number is shown publicly on your card and included in the .vcf contact file people download. When OFF, it stays private."
@@ -765,9 +760,9 @@ export default function EditProfileForm({
               htmlFor="logo"
               className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
             >
-              Logo{' '}
+              Logo{" "}
               <span className="text-xs font-normal text-zinc-400 dark:text-zinc-500">
-                {canUploadLogo ? '(optional)' : '(Pro)'}
+                {canUploadLogo ? "(optional)" : "(Pro)"}
               </span>
             </label>
             <ProGate allowed={canUploadLogo} label="Logo upload">
@@ -820,7 +815,7 @@ export default function EditProfileForm({
               className={inputClassName}
             />
             <p
-              className={`mt-1 text-right text-xs ${form.bio.length > BIO_MAX_CHARS ? 'text-red-500' : 'text-zinc-400 dark:text-zinc-500'}`}
+              className={`mt-1 text-right text-xs ${form.bio.length > BIO_MAX_CHARS ? "text-red-500" : "text-zinc-400 dark:text-zinc-500"}`}
             >
               {form.bio.length > BIO_MAX_CHARS
                 ? `${form.bio.length} chars — trim to ${BIO_MAX_CHARS} or less to extend`
@@ -908,7 +903,7 @@ export default function EditProfileForm({
                           handlePlatformChange(index, e.target.value)
                         }
                         disabled={isInactive}
-                        className={`w-30 rounded-lg border border-zinc-300 bg-white py-2 text-sm text-zinc-900 focus:border-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50 ${PlatformIcon ? 'pl-8 pr-2' : 'px-2'} ${isInactive ? 'cursor-not-allowed opacity-60 grayscale' : ''}`}
+                        className={`w-30 rounded-lg border border-zinc-300 bg-white py-2 text-sm text-zinc-900 focus:border-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50 ${PlatformIcon ? "pl-8 pr-2" : "px-2"} ${isInactive ? "cursor-not-allowed opacity-60 grayscale" : ""}`}
                       >
                         {SOCIAL_PLATFORMS.map((p) => (
                           <option key={p.id} value={p.id}>
@@ -924,12 +919,12 @@ export default function EditProfileForm({
                         // ("@handle", "handle", "+234 801…") before
                         // resolveSocialLinkInput() can expand them into full
                         // https:// links. Real checks run on submit instead.
-                        type={link.platform === 'email' ? 'email' : 'text'}
+                        type={link.platform === "email" ? "email" : "text"}
                         value={link.url}
                         onChange={(e) =>
-                          updateSocialLink(index, 'url', e.target.value)
+                          updateSocialLink(index, "url", e.target.value)
                         }
-                        placeholder={platform?.placeholder ?? 'https://...'}
+                        placeholder={platform?.placeholder ?? "https://..."}
                         disabled={isInactive}
                         className={
                           isInactive
@@ -937,12 +932,12 @@ export default function EditProfileForm({
                             : inputClassName
                         }
                       />
-                      {link.platform === 'other' && (
+                      {link.platform === "other" && (
                         <input
                           type="text"
-                          value={link.label ?? ''}
+                          value={link.label ?? ""}
                           onChange={(e) =>
-                            updateSocialLink(index, 'label', e.target.value)
+                            updateSocialLink(index, "label", e.target.value)
                           }
                           maxLength={20}
                           placeholder='Link name (e.g. "My Shop") — shown on your card'
@@ -967,19 +962,19 @@ export default function EditProfileForm({
                         className="shrink-0 cursor-pointer rounded-md p-2 text-zinc-400 transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/40"
                         aria-label="Remove link"
                       >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M18 6 6 18M6 6l12 12" />
-                      </svg>
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M18 6 6 18M6 6l12 12" />
+                        </svg>
                       </button>
                     </div>
                   </div>
@@ -1002,7 +997,7 @@ export default function EditProfileForm({
               className="flex flex-1 items-center justify-center gap-2 cursor-pointer rounded-lg bg-(--main-orange) px-4 py-3 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading && <Spinner size="sm" className="text-white" />}
-              {loading ? 'Updating...' : 'Update Card'}
+              {loading ? "Updating..." : "Update Card"}
             </button>
           </div>
         </form>
