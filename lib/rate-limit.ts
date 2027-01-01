@@ -66,13 +66,9 @@ export async function checkRateLimit(
 
 /**
  * Best-effort client IP for IP-keyed limits (contact form, beacons).
- * Cloudflare/Vercel put the original client first on x-forwarded-for.
+ * Vercel's edge sets x-real-ip to the public IP of the connecting client
+ * (client-supplied x-forwarded-for values are deliberately not trusted).
  */
 export function clientIpFromRequest(req: Request): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0].trim();
-    if (first) return first;
-  }
-  return req.headers.get("cf-connecting-ip") ?? "unknown";
+  return req.headers.get("x-real-ip")?.trim() || "unknown";
 }
